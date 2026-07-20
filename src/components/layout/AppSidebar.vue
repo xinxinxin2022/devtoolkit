@@ -4,7 +4,9 @@ import { RouterLink, useRoute } from 'vue-router'
 import { Braces, Binary, Clock, Regex, KeyRound, ArrowLeftRight, FileText, ListFilter, Shield, Image, Palette, QrCode, Link } from '@lucide/vue'
 import { TOOL_CATEGORIES, getToolsByCategory } from '@/tools/registry'
 import type { ToolCategory } from '@/tools/types'
+import { useI18n } from '@/i18n'
 
+const { t } = useI18n()
 const route = useRoute()
 
 const iconMap: Record<string, typeof Braces> = {
@@ -32,10 +34,10 @@ const categories = computed(() =>
 </script>
 
 <template>
-  <nav class="py-4 px-3 overflow-y-auto" aria-label="Tool navigation">
+  <nav class="py-4 px-3 overflow-y-auto" :aria-label="t('tools.sidebarLabel')">
     <div v-for="cat in categories" :key="cat.id" class="mb-4">
       <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-2">
-        {{ cat.label }}
+        {{ t(cat.labelKey) }}
       </h3>
       <ul class="space-y-0.5">
         <li v-for="tool in cat.tools" :key="tool.id">
@@ -45,7 +47,7 @@ const categories = computed(() =>
             :class="route.params.slug === tool.slug ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'"
           >
             <component :is="iconMap[tool.icon] || Braces" class="h-4 w-4 shrink-0" />
-            <span class="truncate">{{ tool.name }}</span>
+            <span class="truncate">{{ t(tool.nameKey) }}</span>
           </RouterLink>
         </li>
       </ul>

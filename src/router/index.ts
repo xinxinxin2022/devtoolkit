@@ -14,8 +14,8 @@ const routes: RouteRecordRaw[] = [
       component: tool.component,
       meta: {
         toolId: tool.id,
-        toolName: tool.name,
-        toolDescription: tool.description,
+        toolNameKey: tool.nameKey,
+        toolDescriptionKey: tool.descriptionKey,
       },
     }),
   ),
@@ -27,7 +27,7 @@ const routes: RouteRecordRaw[] = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior(_to, _from, savedPosition) {
     if (savedPosition) return savedPosition

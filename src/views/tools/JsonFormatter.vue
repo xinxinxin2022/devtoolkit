@@ -4,15 +4,17 @@ import { useHead } from '@unhead/vue'
 import { Braces, Copy, Check, Trash2, AlertCircle, CheckCircle2 } from '@lucide/vue'
 import ToolPageHeader from '@/components/common/ToolPageHeader.vue'
 import { getToolBySlug } from '@/tools/registry'
+import { useI18n } from '@/i18n'
 
 const tool = getToolBySlug('json-formatter')!
+const { t } = useI18n()
 
 useHead({
-  title: `${tool.name} — DevToolkit`,
-  meta: [
-    { name: 'description', content: tool.description },
+  title: computed(() => `${t(tool.nameKey)} — DevToolkit`),
+  meta: computed(() => [
+    { name: 'description', content: t(tool.descriptionKey) },
     { name: 'keywords', content: tool.keywords.join(', ') },
-  ],
+  ]),
 })
 
 const input = ref('{\n  "name": "DevToolkit",\n  "version": "1.0.0",\n  "tools": [\n    "JSON Formatter",\n    "Base64 Encoder",\n    "Timestamp Converter"\n  ],\n  "features": {\n    "privacy": true,\n    "free": true\n  }\n}')
@@ -99,7 +101,7 @@ async function copyOutput() {
 
 <template>
   <div>
-    <ToolPageHeader :title="tool.name" :description="tool.description" />
+    <ToolPageHeader :title="t(tool.nameKey)" :description="t(tool.descriptionKey)" />
 
     <!-- Controls -->
     <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -108,39 +110,39 @@ async function copyOutput() {
         @click="format"
       >
         <Braces class="h-3.5 w-3.5" />
-        Format
+        {{ t('jsonFormatter.format') }}
       </button>
       <button
         class="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted transition-colors"
         @click="compress"
       >
-        Compress
+        {{ t('jsonFormatter.compress') }}
       </button>
       <button
         class="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted transition-colors"
         @click="validate"
       >
         <CheckCircle2 class="h-3.5 w-3.5" />
-        Validate
+        {{ t('jsonFormatter.validate') }}
       </button>
       <button
         class="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted transition-colors"
         @click="clear"
       >
         <Trash2 class="h-3.5 w-3.5" />
-        Clear
+        {{ t('jsonFormatter.clear') }}
       </button>
 
       <div class="flex items-center gap-1.5 ml-auto">
-        <label class="text-xs text-muted-foreground">Indent:</label>
+        <label class="text-xs text-muted-foreground">{{ t('jsonFormatter.indent') }}</label>
         <select
           v-model.number="indentSize"
           class="rounded-md border border-border bg-background px-2 py-1 text-xs"
         >
-          <option :value="2">2 spaces</option>
-          <option :value="4">4 spaces</option>
-          <option :value="8">8 spaces</option>
-          <option :value="0">Tab</option>
+          <option :value="2">{{ t('jsonFormatter.spaces2') }}</option>
+          <option :value="4">{{ t('jsonFormatter.spaces4') }}</option>
+          <option :value="8">{{ t('jsonFormatter.spaces8') }}</option>
+          <option :value="0">{{ t('jsonFormatter.tab') }}</option>
         </select>
       </div>
     </div>
@@ -150,7 +152,7 @@ async function copyOutput() {
       <CheckCircle2 v-if="isValid" class="h-4 w-4 text-green-500" />
       <AlertCircle v-else class="h-4 w-4 text-destructive" />
       <span :class="isValid ? 'text-green-600 dark:text-green-400' : 'text-destructive'">
-        {{ isValid ? 'Valid JSON' : 'Invalid JSON' }}
+        {{ isValid ? t('jsonFormatter.validJson') : t('jsonFormatter.invalidJson') }}
       </span>
     </div>
 
@@ -167,13 +169,13 @@ async function copyOutput() {
       <!-- Input -->
       <div class="flex flex-col">
         <div class="flex items-center justify-between mb-1.5">
-          <label class="text-xs font-medium text-muted-foreground">Input</label>
-          <span class="text-xs text-muted-foreground">{{ input.length }} chars</span>
+          <label class="text-xs font-medium text-muted-foreground">{{ t('jsonFormatter.input') }}</label>
+          <span class="text-xs text-muted-foreground">{{ input.length }} {{ t('jsonFormatter.chars') }}</span>
         </div>
         <textarea
           v-model="input"
           class="flex-1 min-h-[300px] rounded-md border border-border bg-muted/30 p-3 font-mono text-sm resize-y focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors"
-          placeholder="Paste your JSON here..."
+          :placeholder="t('jsonFormatter.placeholder')"
           spellcheck="false"
         />
       </div>
@@ -181,14 +183,14 @@ async function copyOutput() {
       <!-- Output -->
       <div class="flex flex-col">
         <div class="flex items-center justify-between mb-1.5">
-          <label class="text-xs font-medium text-muted-foreground">Output</label>
+          <label class="text-xs font-medium text-muted-foreground">{{ t('jsonFormatter.output') }}</label>
           <button
             class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
             @click="copyOutput"
           >
             <Check v-if="copied" class="h-3 w-3 text-green-500" />
             <Copy v-else class="h-3 w-3" />
-            {{ copied ? 'Copied!' : 'Copy' }}
+            {{ copied ? t('jsonFormatter.copied') : t('jsonFormatter.copy') }}
           </button>
         </div>
         <textarea
@@ -202,12 +204,12 @@ async function copyOutput() {
 
     <!-- Info section -->
     <div class="mt-8 rounded-lg border border-border p-4">
-      <h2 class="text-sm font-semibold mb-2">About this tool</h2>
+      <h2 class="text-sm font-semibold mb-2">{{ t('jsonFormatter.about') }}</h2>
       <ul class="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-        <li>All processing happens locally in your browser — no data is sent to any server.</li>
-        <li>Supports formatting (pretty-print), compression (minify), and validation.</li>
-        <li>Adjustable indentation: 2 spaces, 4 spaces, 8 spaces, or tabs.</li>
-        <li>Real-time validation status indicator as you type.</li>
+        <li>{{ t('jsonFormatter.feature1') }}</li>
+        <li>{{ t('jsonFormatter.feature2') }}</li>
+        <li>{{ t('jsonFormatter.feature3') }}</li>
+        <li>{{ t('jsonFormatter.feature4') }}</li>
       </ul>
     </div>
   </div>

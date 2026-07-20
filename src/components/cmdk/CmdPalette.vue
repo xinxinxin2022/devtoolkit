@@ -3,6 +3,7 @@ import { ref, computed, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search, X } from '@lucide/vue'
 import { getAllToolSearchItems } from '@/tools/registry'
+import { useI18n } from '@/i18n'
 
 const props = defineProps<{
   open: boolean
@@ -13,6 +14,7 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
+const { t, locale } = useI18n()
 const query = ref('')
 const selectedIndex = ref(0)
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -23,8 +25,12 @@ const filtered = computed(() => {
   const q = query.value.toLowerCase().trim()
   if (!q) return allItems
   return allItems.filter((item) => {
-    const nameMatch = item.name.toLowerCase().includes(q)
-    const descMatch = item.description.toLowerCase().includes(q)
+    const name = t(item.nameKey).toLowerCase()
+    const desc = t(item.descriptionKey).toLowerCase()
+    const nameEn = item.name.toLowerCase()
+    const descEn = item.description.toLowerCase()
+    const nameMatch = name.includes(q) || nameEn.includes(q)
+    const descMatch = desc.includes(q) || descEn.includes(q)
     const keywordMatch = item.keywords.some((k) => k.includes(q) || q.includes(k))
     return nameMatch || descMatch || keywordMatch
   })
@@ -101,7 +107,7 @@ if (typeof window !== 'undefined') {
               ref="inputRef"
               v-model="query"
               type="text"
-              placeholder="Search tools..."
+              :placeholder="t('cmdk.placeholder')"
               class="flex-1 h-12 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               autocomplete="off"
               spellcheck="false"
@@ -118,7 +124,7 @@ if (typeof window !== 'undefined') {
           <!-- Results -->
           <div class="max-h-72 overflow-y-auto p-2">
             <div v-if="filtered.length === 0" class="py-8 text-center text-sm text-muted-foreground">
-              No tools found.
+              {{ t('cmdk.noResults') }}
             </div>
             <ul>
               <li
@@ -130,8 +136,8 @@ if (typeof window !== 'undefined') {
                 @mouseenter="selectedIndex = index"
               >
                 <div class="flex-1 min-w-0">
-                  <div class="text-sm font-medium">{{ item.name }}</div>
-                  <div class="text-xs text-muted-foreground truncate">{{ item.description }}</div>
+                  <div class="text-sm font-medium">{{ t(item.nameKey) }}</div>
+                  <div class="text-xs text-muted-foreground truncate">{{ t(item.descriptionKey) }}</div>
                 </div>
                 <kbd v-if="index === selectedIndex" class="text-xs text-muted-foreground">↵</kbd>
               </li>
@@ -140,9 +146,9 @@ if (typeof window !== 'undefined') {
 
           <!-- Footer hint -->
           <div class="border-t px-3 py-2 flex items-center gap-4 text-xs text-muted-foreground">
-            <span><kbd class="border rounded px-1 py-0.5 text-[10px]">↑↓</kbd> Navigate</span>
-            <span><kbd class="border rounded px-1 py-0.5 text-[10px]">↵</kbd> Select</span>
-            <span><kbd class="border rounded px-1 py-0.5 text-[10px]">Esc</kbd> Close</span>
+            <span><kbd class="border rounded px-1 py-0.5 text-[10px]">↑↓</kbd> {{ t('cmdk.navigate') }}</span>
+            <span><kbd class="border rounded px-1 py-0.5 text-[10px]">↵</kbd> {{ t('cmdk.select') }}</span>
+            <span><kbd class="border rounded px-1 py-0.5 text-[10px]">Esc</kbd> {{ t('cmdk.close') }}</span>
           </div>
         </div>
       </div>
